@@ -20,8 +20,14 @@ main{max-width:560px;margin:0 auto;padding:12px 14px 60px}
 .name{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:17px;margin:4px 0 4px}
 .send{width:100%;height:54px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-size:19px;font-weight:900;margin-top:10px;cursor:pointer}.send:disabled{opacity:.45}
 #msg{margin-top:8px;font-weight:700}a.dsp{display:block;text-align:center;margin-top:20px;color:var(--mute)}
-</style></head><body>
-<header id="hdr" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center;cursor:pointer"><h1>🧥 DBE Gear Order 🧥</h1><div>Payment due on delivery — Colleen or Dee</div></header>
+#qrw{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top));text-align:center;z-index:6;cursor:pointer}#qrw img{width:46px;height:46px;background:#fff;border-radius:6px;padding:2px;display:block}#qrw span{font-size:11px;font-weight:800;color:#fff;letter-spacing:.04em}
+#qrBig{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px}#qrBig.on{display:flex}
+#qrCard{background:#fff;color:#0f172a;border-radius:18px;padding:18px;width:min(92vw,440px);text-align:center;animation:qg .2s ease-out}#qrCard img{width:100%;height:auto;image-rendering:pixelated}
+#qrCard .row{display:flex;gap:8px;margin-top:12px}#qrCard input{flex:1;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px}#qrCard button{padding:10px 16px;border:0;border-radius:10px;background:#10b981;color:#fff;font:inherit;font-weight:800}
+@keyframes qg{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+header{position:sticky}</style></head><body>
+<header id="hdr" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center;cursor:pointer"><h1>🧥 DBE Gear Order 🧥</h1><div>Payment due on delivery — Colleen or Dee</div><div id="qrw"><img src="qr.png" alt="QR code"><span>SHARE</span></div></header>
+<div id="qrBig"><div id="qrCard"><b style="font-size:18px">Scan to open DBE Gear Order</b><img src="qr.png" alt="QR code"><div class="row"><input id="qrLink" readonly value="https://mwillard0927-ctrl.github.io/clothing-order/"><button id="qrCopy">Copy</button></div></div></div>
 <main>
 <div style="color:var(--mute);margin-bottom:10px">Pick a size with the slider, then tap + to add it.</div>
 <div id="items"></div>
@@ -68,5 +74,10 @@ document.getElementById('send').onclick=async()=>{const name=me||nm.value.trim()
 // secret: tap the header 6 times fast -> dispatch master list
 (function(){const h=document.getElementById('hdr');let n=0,last=0;
  h.addEventListener('click',()=>{const t=Date.now();n=(t-last<600)?n+1:1;last=t;if(n>=6){n=0;if(navigator.vibrate)navigator.vibrate(60);location.href='orders.html'}})})();
+// share QR: tap to grow full page, tap outside the card to shrink back
+(function(){const w=document.getElementById('qrw'),big=document.getElementById('qrBig'),card=document.getElementById('qrCard'),cp=document.getElementById('qrCopy'),inp=document.getElementById('qrLink');
+ w.addEventListener('click',e=>{e.stopPropagation();big.classList.add('on')});
+ big.addEventListener('click',e=>{if(!card.contains(e.target))big.classList.remove('on')});
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText(inp.value)}catch(e){inp.select();document.execCommand('copy')}cp.textContent='Copied ✓';setTimeout(()=>cp.textContent='Copy',1500)}})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 </script></body></html>
