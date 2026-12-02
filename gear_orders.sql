@@ -1,4 +1,4 @@
--- Gear (coat) orders from the Station Board "Gear Order" button.
+-- DBE Gear Order app orders.
 -- Run once in Supabase → SQL Editor. Uses the same dispatch password as the driver list (roster_secret).
 
 create table if not exists gear_orders (
