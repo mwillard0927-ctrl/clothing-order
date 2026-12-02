@@ -35,3 +35,10 @@ end $$;
 
 grant execute on function submit_gear_order(text, jsonb, numeric, text) to anon;
 grant execute on function read_gear_orders(text) to anon;
+
+-- Open (no password) read for the clothing-order app's dispatch page.
+create or replace function read_gear_orders_open()
+returns setof gear_orders language sql security definer set search_path = public as $$
+  select * from gear_orders order by created_at;
+$$;
+grant execute on function read_gear_orders_open() to anon;

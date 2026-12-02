@@ -9,18 +9,16 @@ header{background:#065f46;padding:14px 16px;position:sticky;top:0}h1{margin:0;fo
 main{padding:12px 16px 40px;max-width:1100px;margin:0 auto}.sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sum span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:13px}.sum b{color:var(--acc)}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#0b1220;position:sticky;top:0}td.n{text-align:right}h2{font-size:16px;margin:18px 0 8px}
 </style></head><body>
-<header><h1>🧥 Gear Orders — Master List</h1><a href="./" style="color:#fff;font-size:13px">← Order form</a><div class="bar"><input id="pw" type="password" placeholder="Dispatch password"><button id="go">Load</button><button id="dl" disabled>Download spreadsheet</button></div></header>
-<main><div id="out" style="color:var(--mute)">Enter the dispatch password.</div></main>
+<header><h1>🧥 Gear Orders — Master List</h1><a href="./" style="color:#fff;font-size:13px">← Order form</a><div class="bar"><button id="go">Refresh</button><button id="dl" disabled>Download spreadsheet</button></div></header>
+<main><div id="out" style="color:var(--mute)">Loading…</div></main>
 <script>
 const SB_URL='https://ksuvjhutalvwgikvsdeu.supabase.co',SB_KEY='sb_publishable_v60aHIwkGcr_a9UvWTb9jA_7qcffk8B';
-const pwI=document.getElementById('pw'),out=document.getElementById('out');let rows=[];
-try{pwI.value=localStorage.getItem('dspPw')||''}catch(e){}
+const out=document.getElementById('out');let rows=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const when=t=>new Date(t).toLocaleString(undefined,{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
 async function load(){out.textContent='Loading…';
-  const r=await fetch(SB_URL+'/rest/v1/rpc/read_gear_orders',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({pw:pwI.value})});
-  if(!r.ok){out.textContent='Wrong password or not set up yet.';return}
-  try{localStorage.setItem('dspPw',pwI.value)}catch(e){}
+  const r=await fetch(SB_URL+'/rest/v1/rpc/read_gear_orders_open',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok){out.textContent='Could not load orders (database setup not run yet?).';return}
   const os=await r.json();rows=[];os.forEach(o=>o.items.forEach(it=>rows.push({id:o.id,at:o.created_at,name:o.name,item:it.item,size:it.size,qty:it.qty,price:it.price,line:it.qty*it.price,total:+o.total})));
   const tot=os.reduce((a,o)=>a+ +o.total,0);const byItem={};rows.forEach(r=>{const k=r.item+'|'+r.size;byItem[k]=(byItem[k]||0)+r.qty});
   out.innerHTML=`<div class="sum"><span>Orders <b>${os.length}</b></span><span>Items <b>${rows.reduce((a,r)=>a+r.qty,0)}</b></span><span>Total due <b>$${tot}</b></span></div>
@@ -29,7 +27,7 @@ async function load(){out.textContent='Loading…';
    <h2>Totals by item & size (for ordering from the supplier)</h2><div class="wrap"><table><tr><th>Item</th><th>Size</th><th>Qty</th></tr>
    ${Object.keys(byItem).sort().map(k=>{const[a,b]=k.split('|');return`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td class="n">${byItem[k]}</td></tr>`}).join('')}</table></div>`;
   document.getElementById('dl').disabled=!rows.length}
-document.getElementById('go').onclick=load;pwI.onkeydown=e=>{if(e.key=='Enter')load()};if(pwI.value)load();
+document.getElementById('go').onclick=load;load();
 document.getElementById('dl').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const csv=['Order #,Time,Name,Item,Size,Qty,Price,Line $,Order total',...rows.map(r=>[r.id,when(r.at),r.name,r.item,r.size,r.qty,r.price,r.line,r.total].map(q).join(','))].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='gear-orders-'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
